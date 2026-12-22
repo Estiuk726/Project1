@@ -32,7 +32,7 @@ export function appDeps(): AppDeps {
     const { db } = createDatabase(env.DATABASE_URL);
     const logger = createJsonLogger();
     if (env.AUTH_PROVIDER === 'dev') {
-      logger.warn('auth.dev_provider_enabled', { note: 'local development only' });
+      logger.warn('auth.dev_provider_enabled', { scope: 'local development only' });
     }
     deps = {
       authProvider:

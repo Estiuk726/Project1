@@ -70,6 +70,13 @@ jobs:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: pnpm db:migrate
 
+      # Reference data (countries, launch markets, airports, airlines). Idempotent.
+      - name: Seed reference data
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: pnpm db:seed
+
       - name: Build with the staging project settings
         if: steps.secrets.outputs.ready == 'true'
         env:

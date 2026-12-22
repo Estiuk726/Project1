@@ -32,6 +32,7 @@ Staging = Supabase project in Frankfurt + Vercel project `flightmates-staging` w
 | `SUPABASE_SERVICE_ROLE_KEY` | `service_role` key                     |
 | `SENTRY_DSN`                | optional, EU DSN (`error-tracking.md`) |
 | `SENTRY_ENVIRONMENT`        | `staging`                              |
+| `AERODATABOX_API_KEY`       | optional, RapidAPI key (ADR 0006)      |
 
 5. Create an access token (Account Settings > Tokens) scoped to the team that owns the project.
 6. Find the org and project IDs in Project Settings > General (or `.vercel/project.json` after `vercel link`).
@@ -53,7 +54,7 @@ Set `STAGING_URL` to the project's production domain. The per-deployment URLs ar
 ## 4. Deploy and check
 
 1. Actions > Deploy staging > Run workflow (or merge to `main`).
-2. The workflow applies migrations, deploys, and runs `pnpm smoke:auth $STAGING_URL`:
+2. The workflow applies migrations, loads reference data (`pnpm db:seed`), deploys, and runs `pnpm smoke:auth $STAGING_URL`:
    - `/me` without a session returns 401 with a request ID.
    - A cross-site login returns 403.
 3. **End-to-end with auth** (F-07 acceptance), from your machine, using an inbox you can read:

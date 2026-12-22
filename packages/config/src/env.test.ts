@@ -110,3 +110,22 @@ describe('parseServerEnv', () => {
     });
   });
 });
+
+describe('parseServerEnv: flight data and dev auth', () => {
+  const base = { DATABASE_URL: validUrl, ...supabase };
+
+  it('accepts an AeroDataBox key and treats an empty one as unset', () => {
+    expect(parseServerEnv({ ...base, AERODATABOX_API_KEY: 'k' }).AERODATABOX_API_KEY).toBe('k');
+    expect(
+      parseServerEnv({ ...base, AERODATABOX_API_KEY: '' }).AERODATABOX_API_KEY,
+    ).toBeUndefined();
+  });
+
+  it('allows dev auth outside production only', () => {
+    expect(parseServerEnv({ ...base, AUTH_PROVIDER: 'dev' }).AUTH_PROVIDER).toBe('dev');
+    const error = captureError(() =>
+      parseServerEnv({ ...base, AUTH_PROVIDER: 'dev', NODE_ENV: 'production' }),
+    );
+    expect(error.problems).toEqual(['AUTH_PROVIDER must not be dev in production']);
+  });
+});

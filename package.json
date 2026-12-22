@@ -15,6 +15,7 @@
     "db:generate": "pnpm --filter @flightmates/db db:generate",
     "db:check": "pnpm --filter @flightmates/db db:check",
     "db:migrate": "pnpm --filter @flightmates/db db:migrate",
+    "db:seed": "pnpm --filter @flightmates/db db:seed",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "smoke:auth": "pnpm --filter @flightmates/web smoke:auth"

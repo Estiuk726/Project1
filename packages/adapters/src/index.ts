@@ -9,3 +9,10 @@ export {
 } from './errors/sentry-error-tracker';
 export { createJsonLogger, type JsonLoggerOptions } from './logging/json-logger';
 export { isSensitiveKey, redact, REDACTED, scrubText } from './logging/redact';
+export {
+  createAeroDataBoxFlightProvider,
+  normalizeAdbFlight,
+  type AeroDataBoxConfig,
+} from './flights/aerodatabox-flight-provider';
+export { unavailableFlightProvider } from './flights/unavailable-flight-provider';
+export { createDevAuthProvider, DEV_EMAIL_CODE } from './auth/dev-auth-provider';

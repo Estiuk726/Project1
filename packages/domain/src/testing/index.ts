@@ -11,6 +11,11 @@ import type {
   VerifyEmailCodeResult,
 } from '../ports/auth-provider';
 import type { Clock } from '../ports/clock';
+import type {
+  FlightDataProvider,
+  FlightKey,
+  ProviderLookupResult,
+} from '../ports/flight-data-provider';
 import type { ErrorContext, ErrorTracker } from '../ports/error-tracker';
 import type { LogFields, Logger, LogLevel } from '../ports/logger';
 import type {
@@ -24,6 +29,49 @@ import type {
 export function fixedClock(isoInstant: string): Clock {
   const now = new Date(isoInstant);
   return { now: () => now, today: () => now.toISOString().slice(0, 10) };
+}
+
+/** A clock tests can move. `today()` is the UTC date, like the system clock. */
+export class MutableClock implements Clock {
+  private current: Date;
+  constructor(isoInstant: string) {
+    this.current = new Date(isoInstant);
+  }
+  now(): Date {
+    return new Date(this.current);
+  }
+  today(): string {
+    return this.current.toISOString().slice(0, 10);
+  }
+  set(isoInstant: string): void {
+    this.current = new Date(isoInstant);
+  }
+  advance(ms: number): void {
+    this.current = new Date(this.current.getTime() + ms);
+  }
+}
+
+/**
+ * Programmable FlightDataProvider. Answers from `flights` by "CARRIER NUMBER DATE"; anything
+ * else is not_found, or unavailable while `down` is set. Records every call.
+ */
+export class FakeFlightDataProvider implements FlightDataProvider {
+  readonly name = 'fake';
+  readonly calls: FlightKey[] = [];
+  readonly flights = new Map<string, ProviderLookupResult>();
+  down = false;
+
+  static key(key: FlightKey): string {
+    return `${key.carrierIata} ${key.flightNumber} ${key.departureLocalDate}`;
+  }
+
+  lookup(key: FlightKey): Promise<ProviderLookupResult> {
+    this.calls.push(key);
+    if (this.down) return Promise.resolve({ status: 'unavailable' });
+    return Promise.resolve(
+      this.flights.get(FakeFlightDataProvider.key(key)) ?? { status: 'not_found' },
+    );
+  }
 }
 
 export class RecordingAnalytics implements Analytics {

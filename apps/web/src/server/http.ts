@@ -42,6 +42,11 @@ const domainErrorStatus: Record<DomainErrorCode, number> = {
   INVALID_CREDENTIALS: 401,
   EMAIL_NOT_VERIFIED: 403,
   UNAUTHENTICATED: 401,
+  RULE_VIOLATION: 422,
+  NOT_FOUND: 404,
+  FORBIDDEN: 403,
+  CONFLICT: 409,
+  LIMIT_REACHED: 429,
 };
 
 /**
@@ -93,6 +98,40 @@ export async function parseBody<Schema extends z.ZodType>(
     };
   }
   return { ok: true, data: result.data };
+}
+
+/** Parses URL query parameters with a contract schema; same 400 shape as `parseBody`. */
+export function parseQuery<Schema extends z.ZodType>(
+  request: Request,
+  schema: Schema,
+): { ok: true; data: z.infer<Schema> } | { ok: false; response: Response } {
+  const raw = Object.fromEntries(new URL(request.url).searchParams);
+  const result = schema.safeParse(raw);
+  if (result.success) return { ok: true, data: result.data };
+  const details: FieldProblem[] = result.error.issues.map((issue) => ({
+    path: issue.path.join('.'),
+    problem: issue.code,
+  }));
+  return {
+    ok: false,
+    response: errorResponse(
+      400,
+      'INVALID_INPUT',
+      'Some parameters are missing or invalid.',
+      details,
+    ),
+  };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A path id that is not a UUID cannot name anything: answer 404 like a missing resource. */
+export function isUuid(value: string): boolean {
+  return UUID.test(value);
+}
+
+export function notFound(): Response {
+  return errorResponse(404, 'NOT_FOUND', 'Not found.');
 }
 
 /**

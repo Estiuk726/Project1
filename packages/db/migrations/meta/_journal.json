@@ -15,6 +15,20 @@
       "when": 1790495848565,
       "tag": "0001_rls_and_updated_at",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797942865343,
+      "tag": "0002_s01_s09_core_slice",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797942876067,
+      "tag": "0003_rls_and_updated_at_core_slice",
+      "breakpoints": true
     }
   ]
 }

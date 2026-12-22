@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { userProfiles, users } from './schema';
+import { countries, userProfiles, users } from './schema';
 import { createTestDatabase, testDatabaseUrl } from './testing/test-database';
 
 const serverUrl = testDatabaseUrl();
@@ -30,7 +30,7 @@ describe.skipIf(!serverUrl)('database schema (integration)', () => {
     await t.runMigrations();
     const [applied] = await t.sql<{ count: number }[]>`
       select count(*)::int as count from drizzle.__drizzle_migrations`;
-    expect(applied?.count).toBe(2);
+    expect(applied?.count).toBe(4);
   });
 
   it('has row level security enabled on every public table', async () => {
@@ -95,6 +95,10 @@ describe.skipIf(!serverUrl)('database schema (integration)', () => {
   });
 
   it('accepts a profile at the documented limits', async () => {
+    await t.db
+      .insert(countries)
+      .values({ iso2: 'BD', name: 'Bangladesh', region: 'south_asia' })
+      .onConflictDoNothing();
     const user = await insertUser();
     await t.db.insert(userProfiles).values({
       userId: user.id,

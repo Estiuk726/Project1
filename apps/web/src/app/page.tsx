@@ -1,24 +1,26 @@
+import Link from 'next/link';
+
 export default function HomePage() {
   return (
     <main
-      style={{
-        minHeight: '100dvh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 12,
-        padding: 24,
-        textAlign: 'center',
-        background: 'var(--sky-light)',
-      }}
+      className="screen screen-sky"
+      style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 16 }}
     >
-      <h1 style={{ margin: 0, fontSize: 40, fontWeight: 800, letterSpacing: -0.8 }}>
-        See who&apos;s on your flight
-      </h1>
-      <p style={{ margin: 0, maxWidth: 320, lineHeight: 1.5, color: 'var(--navy-700)' }}>
-        FlightMates is coming soon for students flying between South Asia and Europe.
-      </p>
+      <div className="stack" style={{ marginBottom: 'auto', marginTop: 48 }}>
+        <span className="caption" style={{ color: 'var(--navy-700)' }}>
+          FlightMates
+        </span>
+        <h1 className="display">See who&apos;s on your flight</h1>
+        <p className="body" style={{ maxWidth: 320, color: 'var(--navy-700)' }}>
+          Meet other students flying between South Asia and Europe before you take off.
+        </p>
+      </div>
+      <Link href="/signup" className="btn btn-primary">
+        Create account
+      </Link>
+      <Link href="/login" className="btn btn-tertiary" style={{ background: 'var(--white)' }}>
+        I already have an account
+      </Link>
     </main>
   );
 }

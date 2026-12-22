@@ -6,3 +6,4 @@ coverage
 packages/db/migrations
 .claude/skills
 skills-lock.json
+packages/db/seed/*.json
